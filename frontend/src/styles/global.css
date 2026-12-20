@@ -1,0 +1,801 @@
+/* 全局基础样式
+   所有颜色/间距/字体均引用 tokens.css 中的令牌，禁止硬编码字面量。 */
+
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-body);
+}
+
+/* 管理后台布局（第二十二批改版：侧边栏通顶 + 品牌入侧栏）
+   ┌──────────┬───────────────────────────────┐
+   │ 系统名称  │ 顶栏（页面标题 + 用户区，高 64px）│
+   │ 折叠按钮  ├───────────────────────────────┤
+   │──────────│ 内容区（.layout-content）       │
+   │ 菜单      │                               │
+   └──────────┴───────────────────────────────┘
+   最外层为横向 flex：左侧是通顶侧边栏（贴视口顶部），
+   右列（.layout-main）纵向 flex 依次是顶栏与内容区。 */
+.layout-container {
+  display: flex;
+  height: 100vh;
+  /* 移动端浏览器地址栏收缩时 100vh 会超出可视区，dvh 跟随动态视口 */
+  height: 100dvh;
+  overflow: hidden;
+}
+/* 右列外壳：顶栏 + 内容区，纵向排列，占满侧边栏以外的宽度。
+   min-height 复位为 0，避免内部内容把这一层顶高、导致溢出视口。 */
+.layout-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.layout-content {
+  flex: 1;
+  min-width: 0;
+  margin: var(--layout-content-gutter);
+  overflow: auto;
+}
+/* 侧边栏顶部行：系统名称（左）+ 折叠按钮（右上角），两端对齐。
+   高度与右列顶栏一致（64px），让两侧顶部横线视觉对齐。 */
+.sider-top {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--layout-header-height);
+  padding: 0 var(--sp-4);
+}
+/* 顶栏底色与形态：
+   第八批「清新蓝」改版：顶栏白色浅色系（--nav-header-bg），与内容区的
+   淡蓝灰页面底色用投影 + 细分隔线区分，对齐参考图后台 UI。 */
+.layout-header {
+  flex: 0 0 auto;
+  height: var(--layout-header-height);
+  background: var(--nav-header-bg);
+  color: var(--nav-header-text);
+  padding: 0 var(--sp-6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+  border-bottom: 1px solid var(--border-split);
+}
+
+/* ── 通顶侧边栏（第二十二批改版）──────────────────────────────────
+   形态：从视口顶部延伸到底部的白色面板 + 深字 + 蓝色选中态，
+   右缘细分割线与内容区分界；系统名称移入侧栏顶部（原在顶栏）。
+   overflow:hidden 让内部菜单背景与边缘对齐。
+   菜单三态由 naive-theme.js 的 Menu themeOverrides 驱动（令牌同名）。 */
+.layout-sider {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: var(--layout-sider-width);
+  overflow: hidden;
+  background: var(--nav-sider-bg);
+  border-right: 1px solid var(--border-split);
+  box-shadow: var(--shadow-sm);
+  transition: width var(--dur-base) var(--ease-inout);
+}
+.layout-sider.is-collapsed {
+  width: var(--layout-sider-collapsed-width);
+}
+/* 系统名称：由顶栏迁入侧边栏，作为侧栏的品牌起点。
+   点击 / 回车返回首页，保留迁移前的可点击行为与键盘可达性。
+   内边距配合负外边距，使图标左边缘与菜单文字对齐。 */
+.sider-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  margin-left: calc(-1 * var(--sp-2));
+  border-radius: var(--radius-sm);
+  color: var(--nav-sider-item-text);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.sider-brand:hover {
+  background: var(--bg-hover);
+}
+.sider-brand-icon {
+  font-size: var(--fs-lg);
+  /* 品牌图标是白底侧栏上唯一的品牌色锚点，对齐「白色侧栏 + 蓝色 Logo」 */
+  color: var(--brand-600);
+}
+/* 品牌 Logo：与浏览器页签图标同一张 SVG（蓝色圆角方块），固定尺寸 + 圆角 */
+.sider-brand-logo {
+  flex: 0 0 auto;
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+/* 折叠后侧栏宽 64px：隐藏名称只留 Logo，Logo 居中；
+   折叠按钮收进 Logo 之下（绝对定位叠在 Logo 上），默认透明不占位，
+   悬浮侧栏顶部行时淡入成「展开」按钮（叠在 Logo 之上接管点击）。
+   收起态按钮不占布局流，Logo 居中是唯一可见锚点。 */
+.layout-sider.is-collapsed .sider-top {
+  justify-content: center;
+  padding: 0 10px;
+}
+.layout-sider.is-collapsed .sider-brand {
+  margin-left: 0;
+}
+.layout-sider.is-collapsed .sider-collapse-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.layout-sider.is-collapsed .sider-top:hover .sider-collapse-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+.layout-sider.is-collapsed .sider-top:hover .sider-brand-logo {
+  opacity: 0.16;
+}
+.layout-sider.is-collapsed .sider-brand-name {
+  display: none;
+}
+/* 折叠触发器：右上角小方钮，浅灰图标，悬浮淡蓝底 + 品牌色 */
+.sider-collapse-btn {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--nav-sider-trigger-text);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.sider-collapse-btn:hover {
+  color: var(--brand-600);
+  background: var(--bg-hover);
+}
+/* ── 折叠触发器图标：三横线（中线短）+ 中线方向箭头 ──────────────────
+   图标 18×14：上下两条通长横线，中线短（9px）靠一侧，
+   另一侧留给箭头。展开态中线靠右、箭头在左端指向左；
+   收起态中线靠左、箭头在右端指向右（移动 + 转向同一个 transform 过渡）。 */
+.collapse-icon {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 14px;
+}
+.ci-line {
+  position: absolute;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.ci-line--top {
+  top: 0;
+  left: 0;
+  width: 18px;
+}
+.ci-line--bottom {
+  bottom: 0;
+  left: 0;
+  width: 18px;
+}
+.ci-line--mid {
+  top: 6px;
+  left: 0;
+  width: 9px;
+  transform: translateX(9px);
+  transition: transform var(--dur-base) var(--ease-inout);
+}
+.collapse-icon.is-collapsed .ci-line--mid {
+  transform: translateX(0);
+}
+/* 箭头 = 实心小三角（◀/▶），小巧不抢横线视觉：
+   默认三角指右，rotate(180deg) 指左，rotate(0deg) 指右 */
+.ci-arrow {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-left: 5px solid currentColor;
+  transform: translateX(0) rotate(180deg);
+  transition: transform var(--dur-base) var(--ease-inout);
+}
+.collapse-icon.is-collapsed .ci-arrow {
+  transform: translateX(12px) rotate(0deg);
+}
+/* 悬浮飞入：三条横线从不同方向飞入归位，箭头最后从右上角跟进。
+   动画走 translate/opacity 独立属性，不与状态 transform（换位/转向）冲突；
+   逐条错峰 0.1s，总时长约 0.77s（< 1.5s）。 */
+@keyframes ci-fly-left {
+  from {
+    translate: -16px 0;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes ci-fly-right {
+  from {
+    translate: 16px 0;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes ci-fly-up {
+  from {
+    translate: 0 12px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes ci-fly-topright {
+  from {
+    translate: 8px -10px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+.sider-collapse-btn:hover .ci-line--top {
+  animation: ci-fly-left 0.45s var(--ease-out) both;
+}
+.sider-collapse-btn:hover .ci-line--mid {
+  animation: ci-fly-right 0.45s 0.12s var(--ease-out) both;
+}
+.sider-collapse-btn:hover .ci-line--bottom {
+  animation: ci-fly-up 0.45s 0.22s var(--ease-out) both;
+}
+.sider-collapse-btn:hover .ci-arrow {
+  animation: ci-fly-topright 0.45s 0.32s var(--ease-out) both;
+}
+/* 侧边栏菜单容器：与顶部品牌行留一档呼吸间距 */
+.sider-nav {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: var(--sp-4);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+/* 选中态浮动背景条：跟随激活菜单项位置做弹簧过渡。
+   仅一条绝对定位层，不触碰菜单项自身，文字保持稳定。
+   transition 用弹簧曲线，切换时从当前位置续接，快速连点不跳变。 */
+.sider-active-indicator {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  border-radius: var(--radius-md);
+  background: var(--nav-sider-item-active-bg);
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition:
+    top 0.42s var(--ease-spring),
+    height 0.42s var(--ease-spring),
+    opacity 0.2s var(--ease-out);
+}
+.layout-sider.is-collapsed .sider-active-indicator {
+  left: 6px;
+  right: 6px;
+}
+/* 菜单项需浮在背景条之上，并去掉 naive-ui 自带的静态选中底色，
+   避免与浮动背景条叠加出现双重高亮。
+   选中项文字/图标用「蓝底白字」令牌（--nav-sider-item-active-text）：
+   若与背景条同为品牌蓝，图标会被背景条「吞掉」看不清。
+   dark 模式令牌镜像为浅蓝底 + 深字，对比度由 tokens.css 保证。 */
+.sider-nav .n-menu-item {
+  position: relative;
+  z-index: 1;
+}
+.sider-nav .n-menu-item-content--selected,
+.sider-nav .n-menu-item-content.n-menu-item-content--selected {
+  background: transparent !important;
+  color: var(--nav-sider-item-active-text) !important;
+}
+.sider-nav .n-menu-item-content--selected .n-menu-item-content__icon,
+.sider-nav .n-menu-item-content--selected .n-icon {
+  color: var(--nav-sider-item-active-text) !important;
+}
+.header-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--nav-header-text);
+}
+.header-user {
+  display: flex;
+  align-items: center;
+}
+
+/* ── 顶栏用户入口（第十一批改版）──────────────────────────────
+   头像 + 用户名 + 下拉箭头组成一个可点击按钮，主题开关与退出登录
+   收进下拉面板。悬浮/展开态复用品牌区同款淡蓝底，保持顶栏两端
+   交互一致；箭头随开合旋转，给出状态反馈。 */
+.header-user-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--nav-header-text);
+  font-size: var(--fs-base);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.header-user-trigger:hover,
+.header-user-trigger.is-open {
+  background: var(--nav-header-hover);
+}
+.header-user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-600);
+  color: var(--on-brand);
+  font-size: var(--fs-sm);
+}
+.header-user-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* 头像图片模式（第十五批）：上传头像后 img 圆形裁剪平铺容器；
+   未上传时容器本身即文字回退态（品牌底 + 名称首词），无 img 节点。 */
+.header-user-avatar img,
+.user-menu__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.header-user-caret {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.header-user-trigger.is-open .header-user-caret {
+  transform: rotate(180deg);
+}
+
+/* ── 用户信息下拉面板 ──────────────────────────────────────────
+   overlay 被 Teleport 到 body，故样式必须放全局层（scoped 够不到）。
+   表面/文字/描边全部走令牌，深色主题由 [data-theme='dark'] 变量翻转
+   自动接管；不用 .ant-dropdown-menu 结构，antd-dark.css 的浮层覆写
+   不与本面板冲突。 */
+.user-menu {
+  box-sizing: border-box;
+  min-width: 232px;
+  padding: var(--sp-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-split);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+.user-menu__header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+}
+.user-menu__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--brand-600);
+  color: var(--on-brand);
+  font-size: var(--fs-md);
+}
+.user-menu__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.user-menu__name {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.user-menu__role {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.user-menu__split {
+  height: 1px;
+  margin: var(--sp-2);
+  background: var(--border-split);
+}
+.user-menu__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--fs-base);
+  text-align: left;
+}
+/* 主题开关行：名称在左、插画开关在右；行本身不可点，点击落在开关上 */
+.user-menu__row--theme {
+  justify-content: space-between;
+  cursor: default;
+}
+.user-menu__row-label {
+  color: var(--text-body);
+  white-space: nowrap;
+}
+/* 退出登录：普通行悬浮转危险语义（error 令牌成对使用，两主题各自适配） */
+.user-menu__logout {
+  color: var(--text-body);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.user-menu__logout:hover {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+.user-menu__logout-icon {
+  font-size: var(--fs-md);
+}
+
+/* 页面容器：卡片纵向堆叠，统一 16px 栅格间隙。
+   背景：此前 .page-view 无任何样式，多卡片页面（系统设置等）卡片边界盒
+   逐个相接（实测 gaps=[0,0,0,0]），白色卡片粘连成一条长带，分界只能靠
+   圆角缺口勉强辨认。gap 统一后单卡片页面（Rules/Users/RuleEdit）不受影响；
+   Monitor 的统计网格 margin-bottom 由 gap 接管，见 Monitor.vue。 */
+.page-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+/* ── 设置行（Setting Row）：配置类卡片的行结构（原 Settings.vue 局部样式
+   提升为全局组件类）──────────────────────────────────────────────
+   第二十六批改为纵向堆叠（用户要求）：标题 → 控件 → 描述，三段自上而下
+   排列、左对齐；保存按钮独立一行右对齐。
+   层级约定：
+     标题  14px / 600 / --text-primary
+     描述  12px / 400 / --text-secondary（7.01:1，AA 达标且与标题拉开层级）
+     描述限宽 640px（≈ 53 个汉字），避免长行难以扫读。
+   背景：S24 拆分出的子卡片（TimeService/AiModel）曾引用未登记的
+   --text-1 / --text-3，变量不存在导致说明文字继承正文色（#333），
+   与标题同色、层级全无（实测 descColor=labelColor=rgb(51,51,51)）。
+   禁止再使用未在 tokens.css 登记的变量。 */
+.setting-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+.setting-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+.setting-row__label {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+.setting-row__desc {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  max-width: var(--setting-desc-max-width);
+}
+.setting-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 页面卡片（第八批圆角整体上调，对齐参考图大圆角卡片） */
+.page-card {
+  border-radius: var(--radius-lg);
+}
+
+/* 统计卡片 */
+.stat-card {
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--brand-500);
+  line-height: 1.4;
+}
+.stat-label {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+/* 工具栏 */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+  flex-wrap: wrap;
+}
+.toolbar .spacer {
+  flex: 1;
+}
+
+/* 代码展示 */
+.code-block {
+  background: var(--code-bg);
+  color: var(--code-text);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* 状态码着色：采用语义令牌，白底对比度 5.59:1 / 5.57:1，满足 WCAG AA */
+.status-ok { color: var(--success-text); font-weight: 700; }
+.status-err { color: var(--error-text); font-weight: 700; }
+
+/* ── 表格单元格公共形态 ──────────────────────────────────────────────
+   监控页与规则管理页的表格共用同一套长文本处理策略，故放在全局层，
+   避免两处各写一份后逐渐漂移（此前正是「path 一处 break-all、一处无处理」）。
+
+   `.cell-ellipsis`：单行省略号截断。
+   选择截断而非换行，是因为这两张表的路径长度无上限：
+   换行会让个别长路径把行高从 47px 撑到 80px+，整表扫描节奏被破坏。
+   完整值通过元素上的原生 `title` 属性提供，不额外引入 Tooltip 组件。 */
+.cell-ellipsis {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* `.cell-path`：路径列「尾部优先可见」
+   路径前段高度同质（/api/order/...、/api/user/...），区分度集中在尾部。
+   用 direction:rtl 把省略号推到左侧，始终露出有信息量的后半段。
+   前置 LRM 零宽标记用于锁定内部文本方向——纯 ASCII 的查询串
+   （如 ?a=1&b=2）在 RTL 上下文中标点会被重排成「=?」这类乱序。
+   采用等宽字体：路径中 / : ? & 等符号较多，等宽更易逐字符比对。 */
+.cell-path {
+  direction: rtl;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.cell-path::before {
+  content: '\200E'; /* LEFT-TO-RIGHT MARK */
+}
+
+/* `.cell-time`：数字列用等宽数字
+   表格每次刷新/轮询时，比例字体下数字宽度不一会导致整列左右轻微抖动。
+   tabular-nums 让 0-9 等宽，列内数字对齐、刷新时无跳动。 */
+.cell-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+/* ── 列宽拖动手柄与横向滚动条（第二十四批）──────────────────────────
+   1. 拖动手柄：naive 默认竖线用边框色，几乎不可见。这里加宽命中区、
+      悬停/拖动换品牌色并拉长竖线，让「这里可以拖」可被发现。
+   2. 横向滚动条：naive 滑块只在悬停/滚动时短暂浮现，表宽超出屏幕时
+      用户根本不知道有滚动条。这里让「可滚动」状态下的轨道常显一条
+      淡痕，滑块品牌色半显、悬停加深；不可滚动时轨道自动隐藏。
+   选择器都比 naive 运行时注入样式多一层类名，保证覆盖优先级。 */
+
+/* 拖动手柄命中区 8→12px（位置随 --n-resizable-container-size 自动居中） */
+.n-data-table.n-data-table {
+  --n-resizable-container-size: 12px;
+}
+
+.n-data-table .n-data-table-resize-button::after {
+  border-radius: 1px;
+  transition: background-color var(--dur-fast, 0.15s) ease, height var(--dur-fast, 0.15s) ease;
+}
+
+.n-data-table .n-data-table-resize-button:hover::after,
+.n-data-table .n-data-table-resize-button--active::after {
+  background-color: var(--brand-600);
+  height: 72%;
+}
+
+.n-data-table .n-data-table-resize-button--active::after {
+  background-color: var(--brand-700);
+}
+
+/* 横向滚动条轨道：仅在真的可滚动（无 --disabled）时露出淡痕；
+   不可滚动时整个轨道（含常显滑块）隐藏 */
+.n-data-table-base-table-body > .n-scrollbar-rail--disabled {
+  display: none;
+}
+
+.n-data-table-base-table-body > .n-scrollbar-rail--horizontal:not(.n-scrollbar-rail--disabled) {
+  background: var(--bg-hover);
+}
+
+/* 横向滚动条滑块：品牌色半显，悬停/拖动加深 */
+.n-data-table-base-table-body > .n-scrollbar-rail--horizontal .n-scrollbar-rail__scrollbar {
+  background-color: var(--brand-600);
+  opacity: 0.55;
+}
+
+.n-data-table-base-table-body > .n-scrollbar-rail--horizontal .n-scrollbar-rail__scrollbar:hover,
+.n-data-table-base-table-body > .n-scrollbar-rail--horizontal .n-scrollbar-rail__scrollbar:active {
+  opacity: 0.9;
+}
+
+/* 深色模式色彩方案提示：滚动条等原生控件跟随（原位于 antd-dark.css，
+   naive 重绘批次中 antd-dark.css 整体退役，仅此声明迁入） */
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* ── @vicons 图标尺寸兜底 ──────────────────────────────────────────
+   @vicons 的 svg 不带 width/height 属性：Antd 时代由 .anticon svg 规则
+   提供 1em 尺寸；naive 只给 .n-button__icon 直接子级 svg 定尺寸，
+   其余裸用场景会塌缩为 0 或撑满容器。
+   注意：传给 @vicons 组件的 class 落在 svg 根元素本身（非包裹层），
+   故两套选择器都要有。统一按容器 font-size 走 em 尺寸。 */
+.sider-brand-icon,
+.input-prefix-icon,
+.header-user-caret,
+.user-menu__logout-icon,
+.header-user-avatar svg,
+.user-menu__avatar svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* 说明页排版 */
+.help-section {
+  margin-bottom: var(--sp-6);
+}
+.help-section h3 {
+  margin-bottom: var(--sp-3);
+  color: var(--text-primary);
+}
+
+/* ── 无权限控件的提示触发点（第十七批） ──────────────────────────────
+   naive 的 tooltip 监听 trigger 元素自身的 mouseenter，而 disabled 控件
+   不派发任何鼠标事件，提示永远不会弹出。因此组件 PermTip（模板场景）
+   与各页 wrapDisabled()（render 场景）在缺权限时给控件包这一层 span
+   作为触发点，有权限时零包装、DOM 与改造前一致。
+   inline-flex 用于对齐内部控件（naive 按钮本身即 inline-flex），
+   包裹后行高与间距不变；外层多为 flex 容器，本元素作为 flex item
+   的表现与按钮直接放置时相同。 */
+.perm-disabled-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   表格样式增强：表头列分隔竖线 + 可拖拽列宽
+   斑马条纹通过 DataTable 的 striped 属性启用（主题覆盖见 naive-theme.js）
+   表格不添加整体边框（不要 bordered 属性）
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 表头列分隔竖线 ──
+   只给表头单元格（th）加右边框，数据行（td）不加边框，
+   视觉上表头清晰分组而数据行保持干净无框。
+   最后一列不加，避免表头右侧多余竖线。 */
+.n-data-table .n-data-table-th {
+  border-right: 1px solid var(--border-split);
+}
+.n-data-table .n-data-table-th:last-child {
+  border-right: none;
+}
+
+/* ── 列宽拖拽手柄 ──
+   彻底方案：保持 5px 热区宽度不变，hover 时只改变 opacity 和 background，
+   绝对不改动 width / right，避免鼠标因为手柄形变掉出热区触发 hover 闪烁循环。
+   同时去掉 transition 动画，即时切换无延迟。 */
+.n-data-table .n-data-table-resize-button {
+  position: absolute !important;
+  top: 0 !important;
+  width: 5px !important;
+  height: 100% !important;
+  right: -2px !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  cursor: col-resize !important;
+  z-index: 2;
+  opacity: 0;
+}
+/* hover 表头时显示竖线：保持 5px 热区，只让中间 2px 变蓝
+   用 box-shadow inset 左/右各 1.5px 透明 → 中间露出 2px 背景色 */
+.n-data-table .n-data-table-th:hover .n-data-table-resize-button {
+  opacity: 1;
+  background: var(--brand-500) !important;
+  /* 用 clip-path 把 5px 宽裁剪成中间 2px，热区仍是 5px 但只看到 2px */
+  clip-path: inset(0 1.5px 0 1.5px);
+}
+/* 拖拽中：保持可见 + 加深色 */
+.n-data-table .n-data-table-resize-button--active {
+  opacity: 1 !important;
+  background: var(--brand-600) !important;
+  clip-path: inset(0 1.5px 0 1.5px);
+}
+
+/* 拖拽时 body 光标锁定，避免鼠标移出表头后光标变回默认 */
+body.is-col-resizing {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Monaco iPad 软键盘唤起按钮（.iPadShowKeyboard）——统一隐藏
+   monaco-editor 0.52 在 iOS 触屏设备（UA 含 Macintosh/iPad/iPhone
+   且 maxTouchPoints>0，含 iPadOS 桌面版 UA 与 DevTools 触摸模拟）上，
+   给每个编辑器实例的右下角塞一个 66×44（58×36+4px 描边）的键盘图标
+   textarea，用于「点它再聚焦编辑器以唤起软键盘」。
+   现代 iPadOS 上点击编辑区本身即可弹出键盘（Monaco 自身触摸处理会在
+   手势内 focus 隐藏输入框），该按钮纯属视觉噪音，且每个编辑器都占
+   一块显眼区域，全局隐藏。
+   风险兜底：若极旧 iOS（≤12）出现点编辑区不弹键盘，再按需恢复为
+   小尺寸半透明按钮（改本规则 display + 缩小宽高即可），不改 Monaco。
+   ══════════════════════════════════════════════════════════════════ */
+.monaco-editor .iPadShowKeyboard {
+  display: none !important;
+}

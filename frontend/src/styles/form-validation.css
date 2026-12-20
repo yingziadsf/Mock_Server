@@ -1,0 +1,14 @@
+/* 表单验证反馈 */
+
+/* 校验失败抖动：由 Login.vue 在提交失败时添加到表单容器上 */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+.form-shake {
+  animation: shake 400ms var(--ease-inout);
+}
+
+/* 无效字段描边：naive 的 n-input / n-form-item 内建 status="error" 错误态
+   （登录页经 :status prop 启用，边框/阴影由主题派生），此处不再覆写。 */

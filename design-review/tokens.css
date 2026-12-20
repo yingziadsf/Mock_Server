@@ -1,0 +1,184 @@
+/* ══════════════════════════════════════════════════════════════════
+   设计令牌层 · Design Tokens
+   目标位置：frontend/src/styles/tokens.css
+   引入顺序：必须在 main.js 中紧随 ant-design-vue/dist/reset.css 之后、
+             其余业务样式之前引入，以保证变量对全站可见。
+
+   使用约定：
+     1. 业务样式中只允许引用 var(--token)，禁止写入颜色/间距字面量；
+     2. 新增颜色必须先在本文件登记并标注对比度；
+     3. 深色模式只需切换 <html data-theme="dark">，无需改动组件样式。
+   ══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ─────────────── 品牌色阶 ───────────────
+     收敛原 #4E79A7（后台）与 #5B8FF9（登录页）两套主色。
+     --brand-500：品牌识别色，用于大号文本、图标、边框（白字 4.55:1）
+     --brand-600：交互色，用于按钮背景、链接、小字号文本（白字 5.31:1）
+     二者均满足 WCAG AA 正文 4.5:1 要求。                              */
+  --brand-50:  #F2F6FB;
+  --brand-100: #E1EAF4;
+  --brand-200: #C3D5E9;
+  --brand-300: #9BB8D6;
+  --brand-400: #6E93BD;
+  --brand-500: #4E79A7;
+  --brand-600: #3E6DA8;
+  --brand-700: #345A87;
+  --brand-800: #294767;
+
+  /* ─────────────── 语义色 ───────────────
+     全部按「正文 4.5:1」重新选值，替换原有的低对比色：
+       #52c41a (2.27:1) -> --success-text #237804 (5.59:1)
+       #ff4d4f (3.27:1) -> --error-text   #CF1322 (5.57:1)
+     用法：文字用 *-text，容器背景用 *-bg，描边用 *-border。            */
+  --success-text:   #237804;
+  --success-bg:     #F6FFED;
+  --success-border: #B7EB8F;
+
+  --warning-text:   #AD6800;
+  --warning-bg:     #FFFBE6;
+  --warning-border: #FFE58F;
+
+  --error-text:     #CF1322;
+  --error-bg:       #FFF1F0;
+  --error-border:   #FFA39E;
+
+  --info-text:      #1D4E89;
+  --info-bg:        #F0F7FF;
+  --info-border:    #A9CBEF;
+
+  /* ─────────────── 中性色（按对比度阶梯） ───────────────
+     禁止再随手取灰。原 #8c8c8c (3.36:1) 与 #BFBFBF (1.84:1) 均不达标。 */
+  --text-primary:   #1A1A2E;  /* 15.80:1  标题 */
+  --text-body:      #333333;  /* 12.63:1  正文 */
+  --text-secondary: #595959;  /*  7.01:1  说明文字，替代 #8c8c8c */
+  --text-tertiary:  #767676;  /*  4.54:1  占位符，替代 #BFBFBF */
+  --text-disabled:  #BFBFBF;  /*  1.84:1  仅限 disabled，不得用于 placeholder */
+
+  --border-base:    #D9D9D9;
+  --border-split:   #F0F0F0;
+
+  --bg-page:        #F0F2F5;
+  --bg-container:   #FFFFFF;
+  --bg-hover:       #F0F5FB;  /* 与品牌同色相，替代 Antd 默认 #e6f7ff */
+  --bg-selected:    #E1EAF4;
+  --bg-elevated:    #FFFFFF;
+
+  /* ─────────────── 字体 ───────────────
+     统一为单一系统栈。移除 SimHei（正文过重）与 SimSun（屏幕发虚）。 */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+               'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue',
+               Arial, sans-serif;
+  --font-mono: 'Cascadia Code', Consolas, 'JetBrains Mono', 'Courier New',
+               monospace;
+
+  /* ─────────────── 字号阶梯（1.25 倍率） ─────────────── */
+  --fs-xs:   12px;
+  --fs-sm:   13px;
+  --fs-base: 14px;
+  --fs-md:   16px;
+  --fs-lg:   18px;
+  --fs-xl:   20px;
+  --fs-2xl:  24px;
+  --fs-3xl:  30px;
+
+  /* ─────────────── 间距（8pt 网格，4px 为半档） ─────────────── */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-10: 40px;
+
+  /* ─────────────── 圆角 ─────────────── */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* ─────────────── 阴影 / 层级 ─────────────── */
+  --shadow-sm: 0 1px 2px rgba(0, 21, 41, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 21, 41, 0.08);
+  --shadow-lg: 0 12px 32px rgba(0, 21, 41, 0.12);
+  --z-dropdown: 1000;
+  --z-sticky:   1010;
+  --z-drawer:   1200;
+  --z-modal:    1300;
+
+  /* ─────────────── 动效（沿用既有语义，绑定为变量） ─────────────── */
+  --dur-fast:   150ms;
+  --dur-base:   250ms;
+  --dur-gentle: 300ms;
+  --ease-out:    cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-inout:  cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ─────────────── 交互控件尺寸 ───────────────
+     --control-h-lg 满足 WCAG 2.5.5 的 44px 触摸目标下限。 */
+  --control-h-sm: 32px;
+  --control-h-md: 38px;
+  --control-h-lg: 44px;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   深色主题：切换 <html data-theme="dark"> 即可全局生效。
+   深色下品牌色需提亮，否则在深底上对比度不足。
+   ══════════════════════════════════════════════════════════════════ */
+[data-theme='dark'] {
+  --brand-500: #6E93BD;
+  --brand-600: #85A9CE;
+  --brand-700: #A3C0DE;
+
+  --success-text: #95DE64;
+  --success-bg:   #162312;
+  --error-text:   #FF7875;
+  --error-bg:     #2A1215;
+  --warning-text: #FFC069;
+  --warning-bg:   #2B2111;
+  --info-text:    #85A9CE;
+  --info-bg:      #111D2C;
+
+  --text-primary:   #E8E8E8;
+  --text-body:      #D4D4D4;
+  --text-secondary: #A6A6A6;
+  --text-tertiary:  #8C8C8C;
+  --text-disabled:  #595959;
+
+  --border-base:  #3A3A3A;
+  --border-split: #2A2A2A;
+
+  --bg-page:      #141414;
+  --bg-container: #1F1F1F;
+  --bg-elevated:  #262626;
+  --bg-hover:     #263445;
+  --bg-selected:  #2A3B4F;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   基础应用（可选）：让既有页面立即受益于令牌，无需逐组件改造。
+   ══════════════════════════════════════════════════════════════════ */
+html,
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-body);
+}
+
+/* 标题层级由「字号 + 字重」建立，不再切换字族 */
+h1, h2, h3, h4 {
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+/* 全局可见焦点环：补齐 WCAG 2.4.7 */
+:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
+}

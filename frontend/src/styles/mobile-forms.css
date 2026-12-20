@@ -1,0 +1,83 @@
+/* ══════════════════════════════════════════════════════════════════
+   手机档设置页 / 表单 / 抽屉 · 第三十批（移动端适配 C 批）
+
+   引入顺序：global.css → layout-mobile.css → mobile-cards.css
+             → mobile-forms.css（见 main.js），必须排在最后。
+
+   设计原则：
+     1. 桌面档零变化：宽度由 .setting-control--* 引用 tokens.css 令牌，
+        数值与改造前模板内联 style 完全一致（110/140/220/320px）。
+     2. 手机档不靠 !important 压内联样式 —— 模板已把内联宽度删除，
+        这里只需把同一个类的 width 改成 100%。
+     3. 所有交互元素最小触控目标 44px（--control-h-lg），颜色全部取自
+        已登记令牌，浅深主题由 [data-theme] 自动镜像。
+     4. 断点字面量 767px 与 composables/useViewport.js 的 MOBILE_MAX 同步；
+        CSS @media 不接受 var()，这是必要的重复。
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 桌面档：恢复原有固定宽，但改用可覆写的类 ──────────────────────
+   !important 是必需的：naive 的 .n-input 自带 width:100%（同类选择器，
+   注入顺序在本文件之后），去掉模板内联 style 后会把它撑成整行宽
+   （实测 1280 视口 320px → 964px）。手机档规则同样带 !important 且
+   在后面，优先级相同由后者胜出，仍能改成 100%。 */
+.setting-control { max-width: 100%; }
+.setting-control--xs { width: var(--setting-control-xs) !important; }
+.setting-control--sm { width: var(--setting-control-sm) !important; }
+.setting-control--md { width: var(--setting-control-md) !important; }
+.setting-control--lg { width: var(--setting-control-lg) !important; }
+
+/* ── 手机档：控件整行铺满、描述限宽解除、按钮抬到 44px ────────────── */
+@media (max-width: 767px) {
+  /* 设置卡内：行距略收紧，避免 5 张卡在小屏上被拉得过长 */
+  .setting-stack { gap: var(--sp-4); }
+  .setting-row { width: 100%; }
+  .setting-row__desc { max-width: 100%; }
+
+  .setting-control,
+  .setting-control--xs,
+  .setting-control--sm,
+  .setting-control--md,
+  .setting-control--lg { width: 100% !important; }
+
+  /* 行内按钮（如「测试连接」）与独立保存行都改成整行大按钮 */
+  .setting-row > .n-button,
+  .setting-actions .n-button {
+    width: 100%;
+    min-height: var(--control-h-lg);
+  }
+  .setting-actions .n-button { flex: 1 1 100%; }
+
+  /* AI 模型条目：删除 / 测试连接 / 添加模型的最小触控目标 */
+  .ai-model-card .n-button {
+    min-height: var(--control-h-lg);
+    min-width: var(--control-h-lg);
+  }
+  .ai-model-item__head .n-button { padding: 0 var(--sp-3); }
+
+  /* 权限复选框：两列改单列，行高抬到 44px（触屏点选） */
+  .perm-grid { grid-template-columns: 1fr; }
+  .perm-grid .n-checkbox {
+    min-height: var(--control-h-lg);
+    align-items: center;
+  }
+
+  /* 角色抽屉内的操作按钮 */
+  .roles-toolbar .n-button,
+  .role-card__actions .n-button {
+    min-height: var(--control-h-lg);
+    min-width: var(--control-h-lg);
+  }
+
+  /* 无权限提示：桌面靠 hover，手机档改成点击触发（见 PermTip.js）。
+     禁用控件不派发 click，让点击落到外层 span 上才能弹出提示。 */
+  .perm-disabled-wrap > * { pointer-events: none; }
+  .perm-disabled-wrap { cursor: pointer; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setting-control,
+  .setting-control--xs,
+  .setting-control--sm,
+  .setting-control--md,
+  .setting-control--lg { transition: none; }
+}

@@ -1,0 +1,363 @@
+/* ══════════════════════════════════════════════════════════════════
+   设计令牌层 · Design Tokens
+   来源：design-review/UI设计评审与优化方案.md
+   第八批「清新蓝」改版（2026-09-13）：品牌色阶 / 导航配色 / 圆角 / 阴影
+   对齐用户参考图的后台 UI 风格（鲜亮宝蓝 + 白色导航 + 大圆角柔焦投影）。
+   引入：main.js 中最先加载（naive 重绘批次起，组件样式由主题层
+   naive-theme.js 引用本文件令牌）。
+
+   使用约定：
+     1. 业务样式中只允许引用 var(--token)，禁止写入颜色/间距字面量；
+     2. 新增颜色必须先在本文件登记并标注对比度；
+     3. 深色模式只需切换 <html data-theme="dark">，无需改动组件样式。
+   ══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ─────────────── 品牌色阶（第八批「清新蓝」改版） ───────────────
+     对齐参考图后台 UI 的鲜亮宝蓝（≈ #2E6BE6 / #3370FF 一类），替换原灰蓝。
+     --brand-500：品牌识别色，用于大号文本（≥18px 加粗）、图标、边框
+                  （白字 4.80:1，AA 正文直接达标）
+     --brand-600：交互色，用于按钮背景、链接、小字号文本（白字 5.17:1）
+     --brand-rgb：同一交互色的 RGB 三元组，供 rgba(var(--brand-rgb), α)
+                  派生焦点环 / 投影 / 涟漪，避免出现第二处色值源头。        */
+  --brand-rgb: 37, 99, 235;
+  --brand-50:  #EFF5FF;
+  --brand-100: #DBEAFE;
+  --brand-200: #BFDBFE;
+  --brand-300: #93C5FD;
+  --brand-400: #5D97F2;
+  --brand-500: #2E6BE6;
+  --brand-600: #2563EB;
+  --brand-700: #1D4ED8;
+  --brand-800: #1E40AF;
+
+  /* ─────────────── 语义色 ───────────────
+     全部按「正文 4.5:1」重新选值，替换原有的低对比色：
+       #52c41a (2.27:1) -> --success-text #237804 (5.59:1)
+       #ff4d4f (3.27:1) -> --error-text   #CF1322 (5.57:1)
+     用法：文字用 *-text，容器背景用 *-bg，描边用 *-border。            */
+  --success-text:   #237804;
+  --success-bg:     #F6FFED;
+  --success-border: #B7EB8F;
+
+  --warning-text:   #A85C00;  /*  5.00:1  原 #AD6800 仅 4.41:1，差一点不达标 */
+  --warning-bg:     #FFFBE6;
+  --warning-border: #FFE58F;
+
+  --error-text:     #CF1322;
+  --error-bg:       #FFF1F0;
+  --error-border:   #FFA39E;
+
+  --info-text:      #1D4E89;
+  --info-bg:        #F0F7FF;
+  --info-border:    #A9CBEF;
+
+  /* ─────────────── 中性色（按对比度阶梯） ───────────────
+     禁止再随手取灰。原 #8c8c8c (3.36:1) 与 #BFBFBF (1.84:1) 均不达标。 */
+  --text-primary:   #1A1A2E;  /* 15.80:1  标题 */
+  --text-body:      #333333;  /* 12.63:1  正文 */
+  --text-secondary: #595959;  /*  7.01:1  说明文字，替代 #8c8c8c */
+  --text-tertiary:  #767676;  /*  4.54:1  占位符，替代 #BFBFBF */
+  --text-disabled:  #BFBFBF;  /*  1.84:1  仅限 disabled，不得用于 placeholder */
+
+  --border-base:    #D9DFEA;  /* 带品牌蓝调的中性描边 */
+  --border-split:   #EEF1F6;
+
+  --bg-page:        #F4F7FC;  /* 淡蓝灰页面底色，参考图同款「空气感」 */
+  --bg-page-alt:    #F7FAFD;  /* 斑马条纹：比 --bg-container 稍深一档 */
+  --bg-container:   #FFFFFF;
+  --bg-hover:       #F0F5FF;  /* 与品牌同色相，替代 Antd 默认 #e6f7ff */
+  --bg-selected:    #DBEAFE;
+  --bg-elevated:    #FFFFFF;
+
+  /* ─────────────── 字体 ───────────────
+     统一为单一系统栈。移除 SimHei（正文字重过重）与 SimSun（屏幕发虚）。 */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+               'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue',
+               Arial, sans-serif;
+  --font-mono: 'Cascadia Code', Consolas, 'JetBrains Mono', 'Courier New',
+               monospace;
+
+  /* ─────────────── 字号阶梯（1.25 倍率） ─────────────── */
+  --fs-xs:   12px;
+  --fs-sm:   13px;
+  --fs-base: 14px;
+  --fs-md:   16px;
+  --fs-lg:   18px;
+  --fs-xl:   20px;
+  --fs-2xl:  24px;
+  --fs-3xl:  30px;
+
+  /* ─────────────── 间距（8pt 网格，4px 为半档） ─────────────── */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-10: 40px;
+
+  /* ─────────────── 圆角（第八批整体上调，对齐参考图大圆角卡片） ── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* ─────────────── 阴影 / 层级（蓝调低饱和柔焦，参考图同款） ── */
+  --shadow-sm: 0 1px 2px rgba(30, 60, 114, 0.06);
+  --shadow-md: 0 6px 16px rgba(30, 60, 114, 0.08);
+  --shadow-lg: 0 16px 40px rgba(30, 60, 114, 0.14);
+  /* 悬浮层投影（登录卡片专用）：三层叠加 + 底部大偏移，模拟「卡片悬浮在背景上方」；
+     末层为顶缘内侧高光，强化受光面的浮起感。 */
+  --shadow-float: 0 32px 64px -12px rgba(30, 60, 114, 0.20),
+                  0 16px 32px -16px rgba(30, 60, 114, 0.14),
+                  0 2px 6px rgba(30, 60, 114, 0.06),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --z-dropdown: 1000;
+  --z-sticky:   1010;
+  --z-drawer:   1200;
+  --z-modal:    1300;
+
+  /* ─────────────── 动效（沿用既有语义，绑定为变量） ─────────────── */
+  --dur-fast:   150ms;
+  --dur-base:   250ms;
+  --dur-gentle: 300ms;
+  --ease-out:    cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-inout:  cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ─────────────── 交互控件尺寸 ───────────────
+     --control-h-lg 满足 WCAG 2.5.5 的 44px 触摸目标下限。 */
+  --control-h-sm: 32px;
+  --control-h-md: 38px;
+  --control-h-lg: 44px;
+
+  /* ─────────────── 布局尺寸（第二十八批 · 移动端适配） ───────────────
+     后台外壳的 220 / 64 / 64 等字面量统一收敛到此处，供 global.css 与
+     layout-mobile.css 引用。尺寸与主题无关，深色块无需镜像。
+     断点值 767px / 1023px 不能写成变量：CSS @media 不接受 var()，
+     只能在 layout-mobile.css 里写字面量；JS 侧的同一组常量定义在
+     composables/useViewport.js，两处必须同步修改。                  */
+  --layout-sider-width:            220px;
+  --layout-sider-collapsed-width:  64px;
+  --layout-header-height:          64px;
+  --layout-header-height-mobile:   56px;
+  --layout-tabbar-height:          56px;
+  --layout-sider-drawer-width:     min(280px, 84vw);
+  --overlay-max-width:             94vw;
+  --layout-content-gutter:         var(--sp-4);
+  --layout-content-gutter-mobile:  var(--sp-3);
+
+  /* ─────────────── 移动端卡片尺寸（第二十九批） ───────────────
+     列表页手机档由表格改为卡片流，左滑露出的操作区宽度集中在此处：
+     3 个 64px 操作按钮 = 192px；375px 视口下卡片主体仍余 159px 可见。
+     尺寸与主题无关，深色块无需镜像。                              */
+  --card-min-height:          88px;
+  --card-gap-mobile:          var(--sp-3);
+  --swipe-action-width:       192px;
+  --swipe-action-item-width:  64px;
+  --swipe-reveal-threshold:   40px;
+
+  /* ─────────────── 设置页控件尺寸（第三十批） ───────────────
+     原模板把宽度写死在内联 style（110/140/220/320px），手机档只能靠
+     !important 覆盖。改为 .setting-control--* 类引用本组令牌后，
+     mobile-forms.css 在 ≤767px 统一改成 100% 即可，桌面视觉零变化。
+     尺寸与主题无关，深色块无需镜像。                              */
+  --setting-control-xs:      110px;
+  --setting-control-sm:      140px;
+  --setting-control-md:      220px;
+  --setting-control-lg:      320px;
+  --setting-desc-max-width:  640px;
+
+  /* ─────────────── 统计卡片语义色 ───────────────
+     统计数值需要「一眼看出健康度」，而单一品牌色无法承载这个语义。
+     约定：中性指标（总数、QPS）用品牌色；健康度指标（耗时、错误率）按阈值着色。
+     阈值判定逻辑见 Monitor.vue 的 severityOf()。                        */
+  --stat-neutral: var(--brand-500);
+  --stat-ok:      var(--success-text);
+  --stat-warn:    var(--warning-text);
+  --stat-danger:  var(--error-text);
+
+  /* 趋势指示：箭头颜色与数值同色，避免引入第二套色相 */
+  --trend-up:   var(--error-text);
+  --trend-down: var(--success-text);
+  --trend-flat: var(--text-tertiary);
+
+  /* ─────────────── 按钮前景色 ───────────────
+     浅色下 --brand-600(#2563EB) 配白字 = 5.17:1；
+     深色下 --brand-600 提亮为 #7AA5F8，白字反而只有 2.17:1，
+     必须改用深色前景（#141414 配 #7AA5F8 = 7.63:1）。
+     因此按钮文字色不能写死 #FFFFFF，必须引用本令牌。               */
+  --on-brand: #FFFFFF;
+
+  /* ─────────────── 导航栏配色（第八批「清新蓝」改版） ───────────────
+     对齐参考图后台 UI：顶栏与侧边栏整体白色浅色系，品牌色只出现在
+     品牌图标 / 菜单选中态 / 交互反馈上；导航区与内容区靠投影 + 淡蓝灰
+     页面底色区分，不再靠深色色块。
+     侧边栏菜单已从 dark 主题切到 light 主题（见 AdminLayout.vue），
+     文字 / 悬浮 / 选中三态均由本组令牌驱动：
+       默认项   --nav-sider-item-text
+       悬浮项   --nav-sider-item-hover-bg / -text（淡蓝底 + 品牌色字）
+       选中项   --nav-sider-item-active-bg / -text（蓝底白字 5.17:1）
+     深色主题下这组值整体翻转，见 [data-theme='dark'] 块。            */
+  --nav-header-bg: #FFFFFF;
+  --nav-header-text: var(--text-primary);
+  --nav-header-hover: rgba(46, 107, 230, 0.08);
+  --nav-header-divider: #E4E9F2;
+
+  --nav-sider-bg: #FFFFFF;
+  --nav-sider-text: #333333;          /* 登记项：当前无消费方，保留 */
+  --nav-sider-item-text: var(--text-body);
+  --nav-sider-item-hover-bg: var(--bg-hover);
+  --nav-sider-item-hover-text: var(--brand-600);
+  --nav-sider-item-active-bg: var(--brand-600);
+  --nav-sider-item-active-text: #FFFFFF;
+  --nav-sider-trigger-bg: var(--nav-sider-bg);
+  --nav-sider-trigger-text: var(--text-tertiary);
+  --nav-sider-trigger-border: var(--border-split);
+
+  /* ─────────────── 代码块 ───────────────
+     代码块在两种主题下都保持深底（贴近编辑器心智模型），
+     但深色主题下需与页面底色区分，故也做成令牌。                    */
+  --code-bg: #1E1E1E;
+  --code-text: #D4D4D4;
+
+  /* ─────────────── 主题开关插画调色板 ───────────────
+     顶栏主题开关是一枚 64×30 的微缩插画（白天 / 夜晚两幅），
+     其用色是「画面本身」而非产品语义（太阳的橙黄不等于 --warning-*），
+     因此独立成组，避免污染品牌色阶与语义色。
+     注意：本组**不随 data-theme 变化** —— 开关在两种主题下都要能同时
+     画出「自己的白天」与「自己的夜晚」，两套插画是并列图层而非主题变体。 */
+  --illus-sun-core:     #FFD75E;
+  --illus-sun-mid:      #FFC13B;
+  --illus-sun-edge:     #F2A03C;
+  --illus-sun-glow:     rgba(255, 200, 80, 0.78);
+
+  --illus-sky-top:      #6D8FDB;
+  --illus-sky-mid:      #93B0EA;
+  --illus-sky-bottom:   #C7D7F4;
+
+  --illus-cloud:        #FFFFFF;
+  --illus-cloud-2:      rgba(255, 255, 255, 0.92);
+  --illus-cloud-3:      rgba(255, 255, 255, 0.84);
+
+  --illus-night-top:    #0C1440;
+  --illus-night-mid:    #1B2A6E;
+  --illus-night-bottom: #2C3E8E;
+
+  --illus-moon:         #E6EDFF;
+  --illus-moon-crater:  #BFCDEF;
+  --illus-moon-glow:    rgba(198, 218, 255, 0.72);
+  --illus-star:         #FFFFFF;
+
+  --illus-rim:          #FFFFFF;
+  --illus-track-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+
+  /* ─────────────── 登录页专属 ───────────────
+     卡片宽度由 380 → 392px：输入框是本页唯一需要持续交互的控件，
+     稍宽可减少长账号名的横向滚动；同时在 1280~1920 区间仍留有充足右侧留白。
+     内边距上下不对称（56 / 40）：标题区需要比底部更多的呼吸空间，
+     对称内边距会让卡片上半部显得局促。                              */
+  --login-card-width: 392px;
+  --login-card-padding: var(--sp-10) var(--sp-8);
+  --login-card-padding-top: 56px;
+  /* 桌面端卡片距视口右缘的距离。由「left: 72%（左边缘定位）」改为「右缘定位 + 7%」：
+     左边缘百分比定位不感知卡片自身宽度，1400~1500px 窗口下卡片右缘会贴到视口边
+     （1440 下仅剩 11px），视觉上「太靠右」。改为右缘百分比后各宽度下右侧留白一致，
+     且卡片仍在背景插画主体（手机/键盘）右侧，不压住主体。                    */
+  --login-card-right: 7%;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   深色主题：切换 <html data-theme="dark"> 即可全局生效。
+   深色下品牌色需提亮，否则在深底上对比度不足。
+   ══════════════════════════════════════════════════════════════════ */
+[data-theme='dark'] {
+  /* 品牌色提亮为同色相的浅蓝；--brand-rgb 同步，供派生 rgba 使用 */
+  --brand-rgb: 122, 165, 248;
+  --brand-500: #5D93F0;
+  --brand-600: #7AA5F8;
+  --brand-700: #9BC0FB;
+
+  --success-text: #95DE64;
+  --success-bg:   #162312;
+  --error-text:   #FF7875;
+  --error-bg:     #2A1215;
+  --warning-text: #FFC069;
+  --warning-bg:   #2B2111;
+  --info-text:    #7AA5F8;
+  --info-bg:      #111D2C;
+
+  --text-primary:   #E8E8E8;
+  --text-body:      #D4D4D4;
+  --text-secondary: #A6A6A6;
+  --text-tertiary:  #8C8C8C;
+  --text-disabled:  #595959;
+
+  --border-base:  #3A4356;
+  --border-split: #2A3140;
+
+  /* 深色底整体带品牌蓝调（夜蓝而非纯灰黑），与「清新蓝」白天色一脉相承 */
+  --bg-page:      #131722;
+  --bg-page-alt:  #171C28;  /* 斑马条纹：深底上稍亮一档 */
+  --bg-container: #1B2130;
+  --bg-elevated:  #242C3F;
+  --bg-hover:     #26334D;
+  --bg-selected:  #2B3B5C;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+  /* 悬浮层投影（登录卡片专用）深色版：阴影收紧、透明度提高补偿深底；
+     顶缘内侧高光压暗到 8%，仅保留「有光」的暗示。 */
+  --shadow-float: 0 32px 64px -12px rgba(0, 0, 0, 0.65),
+                  0 16px 32px -16px rgba(0, 0, 0, 0.50),
+                  0 2px 6px rgba(0, 0, 0, 0.40),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  /* 深色下品牌色已提亮，白字只有 2.17:1，必须反转前景为深色（7.63:1） */
+  --on-brand: #141414;
+
+  /* 导航三态整体翻转：
+     顶栏/侧边栏表面与容器同色；选中项变为「浅蓝底 + 深字」（7.4:1）；
+     引用 var 的令牌（item-text / hover-text / active-bg 等）会随上面的
+     品牌与文字令牌自动切换，此处只覆写浅色下写死的字面量。 */
+  --nav-header-bg: #1B2130;
+  --nav-header-hover: rgba(255, 255, 255, 0.1);
+  --nav-header-divider: rgba(255, 255, 255, 0.28);
+  --nav-sider-bg: #1B2130;
+  --nav-sider-item-hover-bg: #26334D;
+  --nav-sider-item-active-text: #14151C;
+  --nav-sider-trigger-border: #2A3140;
+
+  /* 深色下页面底色已接近纯黑，代码块需略亮才能形成层次 */
+  --code-bg: #2A2A2A;
+  --code-text: #D4D4D4;
+
+  /* 深色下需降低高光强度，避免白字在浅底高亮上失去对比 */
+  --success-bg: #162312;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   基础应用：让既有页面立即受益于令牌，无需逐组件改造。
+   ══════════════════════════════════════════════════════════════════ */
+html,
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-body);
+}
+
+/* 标题层级由「字号 + 字重」建立，不再切换字族 */
+h1, h2, h3, h4 {
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+/* 全局可见焦点环：补齐 WCAG 2.4.7 */
+:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
+}

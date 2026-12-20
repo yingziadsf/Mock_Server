@@ -1,0 +1,64 @@
+/* 按钮动效（涟漪/缩放）
+   naive-ui-pro 重绘批次：选择器由 .ant-btn 迁移为 .n-button。 */
+
+.btn-ripple {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+/* 兜底：按钮重渲染会抹掉 JS 加的 btn-ripple 类。
+   登录按钮点击后立即进入 loading（Vue 按绑定 class 重渲染），
+   btn-ripple 被抹掉 → 涟漪 span 退化为 static inline-block，
+   328px 的它把按钮内部行盒与卡片撑高 ~330px（卡片下方出现空白）。
+   :has() 只在涟漪存在的 650ms 内生效，不依赖 JS 加的类。 */
+.n-button:has(.ripple-effect) {
+  position: relative;
+  overflow: hidden;
+}
+.btn-ripple:active {
+  transform: scale(0.96);
+}
+.btn-ripple .ripple-effect,
+.n-button .ripple-effect {
+  position: absolute;
+  border-radius: 50%;
+  /* 默认用于深色底按钮（主色/危险色等语义色）：白色涟漪 */
+  background: rgba(255, 255, 255, 0.4);
+  transform: scale(0);
+  animation: ripple 600ms linear;
+  pointer-events: none;
+}
+
+/* 浅色底按钮（default / text 等）上的白色涟漪不可见，
+   改用品牌色半透明涟漪，保证反馈可见。 */
+.btn-ripple.n-button--default-type .ripple-effect,
+.btn-ripple.n-button--tertiary-type .ripple-effect,
+.btn-ripple.n-button--text .ripple-effect {
+  background: rgba(var(--brand-rgb), 0.18);
+}
+
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* ── 保存按钮统一交互 ─────────────────────────────────────────────
+   1) 按下：迅速缩放到 92%（active 态用极短过渡，避免按下有迟滞）
+   2) 松开：用弹簧曲线（cubic-bezier 带过冲）弹回 1.0，产生「嘣」的手感
+   3) 加载态 / 成功态由 useSaveButton 状态机控制文字与图标，
+      成功态 3 秒后自动恢复，期间按钮保持可点击（不锁死）。 */
+.n-button.btn-save {
+  transition: transform 0.45s var(--ease-spring),
+              box-shadow var(--dur-fast) var(--ease-out);
+  will-change: transform;
+}
+.n-button.btn-save:active {
+  transform: scale(0.92);
+  transition: transform 0.08s ease-out;
+}
+/* 成功态短暂高亮：由 useSaveButton 加 .is-success 类，给用户完成反馈 */
+.n-button.btn-save.is-success {
+  /* 保持主色底，仅文字/图标切换为对勾；不额外变色以免与加载态冲突 */
+}

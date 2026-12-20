@@ -1,0 +1,382 @@
+/* ══════════════════════════════════════════════════════════════════
+   手机档卡片流 · 第二十九批（移动端适配 B 批）
+
+   三档口径：手机 ≤767px 走卡片流；平板 / 桌面保留 ProDataTable。
+   卡片流由 components/MobileCardList.vue + components/SwipeCard.vue 提供，
+   本文件只放共用视觉，不含任何业务字段。所有颜色 / 尺寸均引用
+   tokens.css 已登记变量，浅深主题由 [data-theme] 自动镜像。
+
+   引入顺序：global.css → layout-mobile.css → mobile-cards.css（见 main.js）。
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 列表容器 ────────────────────────────────────────────────────── */
+.mobile-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap-mobile);
+  min-width: 0;
+}
+.mobile-card-list__empty {
+  padding: var(--sp-8) 0;
+}
+/* 触底加载哨兵：进入视口（含预加载边距）即触发 load-more；
+   failed 态可点击重试。替代原先的上一页/下一页分页导航。 */
+.mobile-card-list__sentinel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4) 0;
+  min-height: var(--control-h-lg);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+.mobile-card-list__sentinel.is-clickable { cursor: pointer; }
+.mobile-card-list__sentinel-err { color: var(--error-text); }
+
+/* ── 左滑卡片壳 ──────────────────────────────────────────────────── */
+.swipe-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  background: var(--bg-container);
+  box-shadow: var(--shadow-sm);
+}
+/* 操作区绝对定位在右侧，surface 平移后自然露出；
+   宽度由 SwipeCard 的 actionsWidth 内联给出，与 --swipe-action-width 同源 */
+.swipe-card__actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: stretch;
+}
+.swipe-card__surface {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  min-height: var(--card-min-height);
+  background: var(--bg-container);
+  /* 纵向滚动交还浏览器，横向手势由 SwipeCard 接管 */
+  touch-action: pan-y;
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+/* --swipe-w 由 SwipeCard 以负值写入；展开宽度随各页操作按钮数量变化（64/128/192） */
+.swipe-card.is-open .swipe-card__surface {
+  transform: translate3d(var(--swipe-w, -192px), 0, 0);
+}
+.swipe-card__surface.is-dragging { transition: none; }
+.swipe-card__surface:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: -2px;
+}
+.swipe-card__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+}
+/* 「更多操作」：手势的无障碍等价入口，44px 常驻触控目标 */
+.swipe-card__more {
+  flex: 0 0 var(--control-h-lg);
+  min-width: var(--control-h-lg);
+  min-height: var(--control-h-lg);
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.swipe-card__more:hover { background: var(--bg-hover); }
+.swipe-card__more:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: -2px;
+}
+.swipe-card__dots { display: flex; gap: 3px; }
+.swipe-card__dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ── 左滑操作按钮 ──────────────────────────────────────────────────
+   三个语义色全部取自已登记的语义令牌，文字统一用 --on-brand
+   （浅色主题白字 / 深色主题深字，两种主题下对比度均 ≥4.5:1）。 */
+.swipe-action {
+  flex: 1 1 0;
+  min-width: 0;
+  width: var(--swipe-action-item-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--on-brand);
+  background: var(--brand-600);
+  cursor: pointer;
+}
+.swipe-action--toggle { background: var(--warning-text); }
+.swipe-action--enable { background: var(--success-text); }
+.swipe-action--delete { background: var(--error-text); }
+.swipe-action:disabled {
+  background: var(--bg-page);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+.swipe-action:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: -3px;
+}
+.swipe-action__glyph {
+  font-size: var(--fs-md);
+  line-height: 1;
+}
+
+/* ── 卡片内容通用排版（三页共用，避免各写一套） ────────────────────── */
+.mcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.mcard__top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.mcard__no {
+  flex: 0 0 auto;
+  padding: 0 var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+  color: var(--brand-700);
+  background: var(--bg-selected);
+  border-radius: var(--radius-sm);
+}
+.mcard__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.mcard__tag {
+  flex: 0 0 auto;
+  padding: 2px var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  border: 1px solid var(--border-base);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+}
+.mcard__tag--get    { color: var(--brand-700);   background: var(--bg-selected); }
+.mcard__tag--post   { color: var(--success-text); background: var(--success-bg); }
+.mcard__tag--put    { color: var(--warning-text); background: var(--warning-bg); }
+.mcard__tag--delete { color: var(--error-text);   background: var(--error-bg); }
+.mcard__tag--patch  { color: var(--info-text);    background: var(--info-bg); }
+.mcard__tag--all    { color: var(--text-secondary); background: var(--bg-hover); }
+
+.mcard__path,
+.mcard__desc {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.mcard__path .mcard__path-text,
+.mcard__desc {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mcard__desc { font-family: var(--font-sans); }
+
+/* ── 规则卡路径：完整 URL + 中点截断 + 复制按钮（对齐 PC 端匹配路径列） ──
+   .mcard__path--url 是弹性容器：path-url 吃掉剩余宽度并做中点省略号，
+   .mcard__copy 固定 28px 触控目标，点击复制完整 URL（@click.stop 防误进详情）。
+   注意：模板只挂 .mcard__path--url 一个类，自身必须补上 flex 基座——
+   否则 .path-url 退化为 inline 元素，clientWidth=0，JS 中点截断永不触发。 */
+.mcard__path--url {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  gap: var(--sp-1);
+}
+.mcard__path--url .path-url {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.mcard__copy {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -2px 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.mcard__copy svg { width: 16px; height: 16px; }
+.mcard__copy:hover,
+.mcard__copy:focus-visible { color: var(--brand-600); background: var(--bg-hover); }
+.mcard__copy:focus-visible { outline: 2px solid var(--brand-600); outline-offset: -2px; }
+.mcard__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+.mcard__meta .spacer { flex: 1 1 auto; }
+.mcard__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: var(--success-text);
+}
+.mcard__status.is-off { color: var(--text-tertiary); }
+/* 监控卡片用同一枚状态徽标承载 HTTP 状态码：≥400 转错误语义色 */
+.mcard__status.is-err { color: var(--error-text); }
+.mcard__status .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.mcard__time {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+.mcard__avatar {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--bg-selected);
+  color: var(--brand-700);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.mcard__avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ── 手机档工具栏：控件换行铺满，隐藏 spacer，按钮 ≥44px ─────────────
+   naive 输入框的宽度写在模板内联 style 上，此处用 !important 覆盖，
+   仅作用于标了 .mobile-toolbar 的三个列表页，不影响其它页面。 */
+@media (max-width: 767px) {
+  .mobile-toolbar {
+    gap: var(--sp-2);
+    /* 与下方列表卡片留出间距（原为 0，搜索框/按钮紧贴首卡）：
+       取 --card-gap-mobile，与卡片之间间距同一节奏 */
+    margin-bottom: var(--card-gap-mobile);
+  }
+  .mobile-toolbar .spacer { display: none; }
+  /* 搜索框 / 筛选控件改为弹性内联：与「新建」等主操作同一排，
+     不再各自占满整行；控件过多时自然换行。 */
+  .mobile-toolbar .n-input,
+  .mobile-toolbar .n-select,
+  .mobile-toolbar .n-input-number {
+    flex: 1 1 160px;
+    min-width: 0;
+    width: auto !important;
+  }
+  .mobile-toolbar .n-button {
+    flex: 0 0 auto;
+    min-height: var(--control-h-lg);
+  }
+  /* 图标化按钮（移动端仅图标展示）：正圆形，直径与输入框渲染高度严格一致
+     （naive medium 控件 --n-height: 34px）。刻意不吃 44px 的 min-height——
+     「与输入框等高」优先，输入框本身同为 34px，整排基线对齐。 */
+  .mobile-toolbar .mtool-icon-btn {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* 图标必须正居中（第三十八批）：naive .n-button__icon 自带
+     --n-icon-margin:6px 且 margin-left:0（给右侧文字让位）——手机档
+     .btn-label 隐藏后这 6px 变成死边距，图标整体左偏约 3px。
+     归零边距 + 隐藏空的 content 槽，图标盒居中收口。 */
+  .mobile-toolbar .mtool-icon-btn .n-button__icon {
+    margin: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mobile-toolbar .mtool-icon-btn .n-button__content {
+    display: none;
+  }
+  .mobile-toolbar .mtool-icon-btn svg { width: 18px; height: 18px; }
+  /* 按钮文字标签：手机档工具栏只留图标（按钮 title 仍给出完整语义）。
+     文案包在 .btn-label 里，桌面档原样展示，不随按钮图标化消失。 */
+  .mobile-toolbar .btn-label { display: none; }
+
+  /* 列表页的 n-card 退化为透明布局容器：卡片自身承担边界与底色，
+     避免「白卡片里套白卡片」的层级糊化，也与 Rules 页独立分支同宽。
+     仅作用于标了 .mobile-plain-card 的列表页，不影响 RuleEdit 等表单页
+     （后者吸顶页头依赖 n-card 的内边距做负 margin 抵消）。
+     ⚠ 内容区类名是 n-card-content（naive Card.mjs 第 237 行），
+     不是 n-card__content —— 后者永不匹配，曾导致监控/用户列表卡片
+     比规则列表窄 48px（两侧各留 24px 死内边距）。 */
+  .mobile-plain-card {
+    background: transparent;
+    box-shadow: none;
+  }
+  .mobile-plain-card > .n-card-content { padding: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-card__surface { transition: none; }
+}

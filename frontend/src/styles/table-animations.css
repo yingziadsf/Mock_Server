@@ -1,0 +1,13 @@
+/* 表格行 hover 高亮
+   高亮色改用与品牌同色相的 --bg-hover。
+   naive-ui-pro 重绘批次：选择器由 .ant-table-* 迁移为 .n-data-table-*。 */
+
+.n-data-table-tbody > .n-data-table-tr {
+  transition: background-color var(--dur-base) var(--ease-inout);
+}
+.n-data-table-tbody > .n-data-table-tr > .n-data-table-td {
+  transition: background-color var(--dur-base) var(--ease-inout);
+}
+.n-data-table-tbody > .n-data-table-tr:hover > .n-data-table-td {
+  background-color: var(--bg-hover);
+}

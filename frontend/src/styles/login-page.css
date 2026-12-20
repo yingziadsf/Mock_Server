@@ -1,0 +1,340 @@
+/* 登录页专属样式：背景、卡片
+   全部引用 tokens.css 令牌。关键修复：
+     - 主色由 #5B8FF9 切换为 --brand-600（第八批起为 #2563EB），按钮白字对比度 3.11:1 → 5.17:1
+     - 占位符由 #BFBFBF 切换为 --text-tertiary (#767676)，对比度 1.84:1 → 4.54:1
+     - 输入框字体由 SimSun 改为系统字体栈（宋体小字号屏幕渲染发虚）
+     - 控件高度由 38px 提到 --control-h-lg (44px)，满足 WCAG 2.5.5 触摸目标下限
+     - 卡片规格对齐设计文档：宽 380px、内边距 40px/32px、圆角 16px
+     - 第八批「清新蓝」：品牌色派生（焦点环/投影/降级渐变）统一走 --brand-rgb
+       与品牌色阶令牌，不再保留 #3E6DA8 时代的 rgba 字面量
+
+   ── 视觉层次（本次打磨）──────────────────────────────────────────────
+   目标：让「登录表单」成为唯一主角，其余元素退为烘托。
+
+   1) 主次关系
+      主：账号输入框 → 密码输入框 → 登录按钮（同一视觉重量，构成一条完整动线）
+      次：副标题（弱化）→ 错误提示（仅失败时出现）
+      三个层级用「字号 + 颜色 + 字重 + 留白」四重手段同时拉开，不靠装饰。
+
+   2) 间距节奏（自上而下权重递增）
+      副标题→表单     32px    组间分隔，最大
+      账号→密码       16px    同组内字段
+      密码→按钮       28px    输入区 → 操作区，需明显大于字段间距
+      按钮→错误提示   16px    附着于按钮
+      顶部内边距      56px  >  底部内边距 40px，为标题区争取呼吸空间
+
+      关键点：若「密码→按钮」沿用原 20px，会与「账号→密码」的 16px 过于接近，
+      操作区无法从输入区中脱离出来。28px 使按钮成为明确的「下一步」。
+
+   3) 视觉引导路径
+      副标题（细/灰，被越过）→ 标题（粗/深，先被读到）
+      → 输入框（品牌色图标作为左边界锚点）
+      → 按钮（唯一实心色块，全页视觉落点）
+      用滚动温度图验证：卡片下半部（输入区+按钮）承载全部注意力，说明层级正确。 */
+
+.login-page {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+.login-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* 双层背景：背景图在上，渐变在下兜底（图片加载失败时透出）。
+     历史 bug：降级渐变曾放在 z-index:-1 的 ::after 上，
+     而负 z-index 子元素绘制在父元素背景之上，导致渐变永远盖住图片。 */
+  background:
+    url('@/assets/background-login.jpg') center/cover no-repeat,
+    linear-gradient(135deg, var(--brand-100) 0%, #E3E7F6 50%, var(--brand-50) 100%);
+  z-index: 0;
+}
+
+/* 深色主题下的背景处理
+   背景图本身是浅色调，若直接展示会与深色卡片形成刺眼反差，
+   且浅底会破坏深色模式「整体压暗」的观感。
+   此处不改图片资源（保持离线、零额外体积），改用「半透明深色蒙版」
+   叠在图片上（正常混合）压暗底色，亮部仍透出图案轮廓，与卡片亮度协调。
+   历史 bug：曾用 background-blend-mode: multiply + filter: brightness(0.42)
+   双重压暗——正片叠底把图片与近黑渐变逐像素相乘，图案细节被抹成纯黑，
+   叠加 0.42 亮度后夜间模式下背景图案完全不可见（只剩一片深色）。
+   蒙版方案只压「底」不压「形」：亮像素透出约 45%，暗像素趋近蒙版色，
+   图案仍可辨识。 */
+[data-theme='dark'] .login-bg {
+  background:
+    linear-gradient(rgba(11, 15, 20, 0.70), rgba(11, 15, 20, 0.70)),
+    url('@/assets/background-login.jpg') center/cover no-repeat,
+    linear-gradient(135deg, #0E1620 0%, #101A26 50%, #0B0F14 100%);
+  background-color: #0B0F14;
+}
+
+.login-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 登录卡片
+   水平定位：右缘定位（`right: var(--login-card-right)`，桌面端 7%）。
+   历史上用 `left: 72%` 定位左边缘，该写法不感知卡片自身宽度（392px），
+   在 1400~1560px 窗口下卡片右缘几乎贴到视口边（1440 下仅余 11px），
+   用户反馈「登录卡片太靠右侧」。改右缘定位后，各宽度下右侧留白一致，
+   卡片仍在背景插画主体（手机 / 键盘）右侧，既不压主体也不贴边。
+   上下内边距不对称：顶部 56px 略大于底部 40px，让标题区获得更多呼吸空间。 */
+.login-card {
+  position: absolute;
+  left: auto;
+  right: var(--login-card-right);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--login-card-width);
+  background: var(--bg-container);
+  border-radius: var(--radius-xl);
+  /* 悬浮感（第十九批）：三层投影 + 底部大偏移 + 顶缘内侧高光，
+     见 tokens.css 的 --shadow-float；比通用 --shadow-lg 的偏移量更大、
+     层次更多，让卡片看起来「浮」在背景插画上方而非贴在页面上。 */
+  box-shadow: var(--shadow-float);
+  padding: var(--login-card-padding);
+  padding-top: var(--login-card-padding-top);
+  z-index: 10;
+  /* 点击登录时的「向下拉长」动效：
+     用独立的 scale 属性而非 transform，避免与上面 translateY(-50%)
+     及三个响应式媒体查询里的 transform 覆写互相覆盖；
+     transform-origin 锚在顶部，卡片只向下生长。 */
+  transform-origin: top center;
+  transition: scale 340ms var(--ease-spring);
+}
+
+/* 登录请求期间（按钮 loading）整卡向下拉长，作为提交中的姿态反馈；
+   成功跳走、失败回弹并配合表单抖动。 */
+.login-card--stretch {
+  scale: 1 1.1;
+}
+
+/* 静态悬浮感：极缓慢的上下漂浮（幅度 4px、周期 7s），几乎不可察觉、
+   只留下「不是贴死在页面上」的印象。用独立的 translate 属性做动画
+   而非 transform——transform 已被垂直居中 translateY(-50%) 占用，
+   且三个响应式媒体查询里还会覆写 transform，混用会互相覆盖。 */
+@keyframes cardFloat {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -4px; }
+}
+.login-card {
+  animation: cardFloat 7s var(--ease-inout) infinite;
+}
+
+/* 标题区：标题与副标题构成一个整体，与表单之间用 --sp-8 拉开 */
+.login-intro {
+  margin-bottom: var(--sp-8);
+}
+
+/* 登录卡片入场过渡 */
+.login-card-enter-enter-active {
+  transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+}
+.login-card-enter-enter-from {
+  opacity: 0;
+  transform: translateY(-50%) translateY(-30px);
+}
+.login-card-enter-enter-to {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+.login-card-enter-leave-active {
+  transition: opacity var(--dur-gentle) var(--ease-inout), transform var(--dur-gentle) var(--ease-inout);
+}
+.login-card-enter-leave-to {
+  opacity: 0;
+  transform: translateY(-50%) translateY(-30px);
+}
+
+/* 标题：由字号 + 字重建立层级，不再切换字族 */
+.login-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: left;
+  margin: 0 0 var(--sp-2) 0;
+  opacity: 0;
+  animation: fieldEnter 400ms var(--ease-out) forwards;
+}
+
+/* 副标题：次要信息，刻意弱化
+   字号降到 --fs-sm（13px）、字重常规、颜色用 --text-secondary（7.01:1，仍达 AA）。
+   不抢标题视线，但为首次到访者说明「这是哪个系统」，避免纯粹为装饰而存在。
+   与标题间距仅 --sp-2（8px）：两者属同一信息组，需贴近。 */
+.login-subtitle {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  margin: 0;
+  opacity: 0;
+  animation: fieldEnter 400ms var(--ease-out) forwards;
+}
+
+/* 表单字段依次入场 */
+@keyframes fieldEnter {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.login-field-1 { opacity: 0; animation: fieldEnter 400ms var(--ease-out) 100ms forwards; }
+.login-field-2 { opacity: 0; animation: fieldEnter 400ms var(--ease-out) 200ms forwards; }
+.login-field-3 { opacity: 0; animation: fieldEnter 400ms var(--ease-out) 300ms forwards; }
+
+/* 输入区 → 操作区的分隔留白。
+   28px 是「明显大于字段间 16px」的最小安全值：
+   再小则按钮与密码框视觉上粘连成一组，操作区失去独立性。 */
+.login-field-3 {
+  padding-top: var(--sp-3);
+}
+
+/* 覆盖 Naive UI 输入框样式
+   naive 组件把内部样式挂在根元素的 --n-* CSS 变量上，直接覆写变量即可，
+   无需与运行时注入的选择器比优先级。focus/hover 边框色由主题派生自
+   primaryColor（见 naive-theme.js），无需在此重复。 */
+.login-card .n-input {
+  --n-height: var(--control-h-lg) !important;
+  --n-border-radius: var(--radius-md) !important;
+  --n-font-size: var(--fs-base) !important;
+  --n-placeholder-color: var(--text-tertiary) !important;
+  --n-text-color: var(--text-body) !important;
+  --n-color: var(--bg-container) !important;
+  --n-caret-color: var(--brand-600) !important;
+}
+
+.login-card .n-input .n-input__input-el,
+.login-card .n-input .n-input__textarea {
+  font-family: var(--font-sans);
+}
+
+/* 输入框前缀图标 */
+.input-prefix-icon {
+  color: var(--brand-600);
+  font-size: 16px;
+}
+
+/* 登录按钮覆盖：背景走主题 primary（--brand-600），
+   浅色下白字对比度 5.17:1；深色下主题 primary 为 #7AA5F8，
+   前景经 --on-brand 深色（7.63:1），由按钮自身 --n-text-color 承接。 */
+.login-card .n-button.login-submit {
+  --n-height: var(--control-h-lg) !important;
+  --n-height-pressed: var(--control-h-lg) !important;
+  --n-border-radius: var(--radius-md) !important;
+  --n-font-size: var(--fs-md) !important;
+  --n-font-weight: 600 !important;
+  --n-text-color: var(--on-brand) !important;
+  --n-text-color-hover: var(--on-brand) !important;
+  --n-text-color-pressed: var(--on-brand) !important;
+  --n-text-color-focus: var(--on-brand) !important;
+  width: 100%;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.login-card .n-button.login-submit:hover {
+  box-shadow: 0 4px 12px rgba(var(--brand-rgb), 0.3);
+}
+.login-card .n-button.login-submit:active {
+  transform: scale(0.98);
+  transition: transform 100ms var(--ease-out);
+}
+
+/* 错误提示
+   属于「次级信息 + 条件出现」：默认不占位，仅在登录失败时插入。
+   左内边距与 2px 左侧强调条配合，让它在视觉上「附着」于上方按钮，
+   形成「按钮 → 反馈」的局部小组，而不干扰整卡的主次结构。 */
+.login-error {
+  position: relative;
+  color: var(--error-text);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  margin-top: var(--sp-4);
+  padding-left: var(--sp-3);
+  border-left: 2px solid var(--error-text);
+  animation: errorSlideIn var(--dur-gentle) var(--ease-out);
+}
+.login-error:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+@keyframes errorSlideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 响应式：平板端（768–1023px，与 layout-mobile.css / useViewport.js 三档对齐；
+   ≥1024px 归桌面档，卡片回到 right: var(--login-card-right) 的右缘定位） */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .login-card {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%) translateY(-50%);
+  }
+  .login-card-enter-enter-to { transform: translateX(-50%) translateY(-50%); }
+  .login-card-enter-leave-to { transform: translateX(-50%) translateY(-50%) translateY(-30px); }
+}
+
+/* 响应式：移动端 */
+@media (max-width: 767px) {
+  .login-card {
+    left: 50%;
+    right: auto;
+    top: 50%;
+    transform: translateX(-50%) translateY(-50%);
+    /* 第三十批：窄屏宽度必须含内边距。此前为 content-box，
+       90% 内容宽 + 左右 padding 让卡片总宽涨到 386px（375 视口 x=-5），
+       登录页与改密页 alike。手机档单独改 border-box，桌面 392px 定位不变。 */
+    box-sizing: border-box;
+    width: 90%;
+    max-width: var(--login-card-width);
+    padding: var(--sp-8) var(--sp-6);
+  }
+  .login-card-enter-enter-to { transform: translateX(-50%) translateY(-50%); }
+  /* 窄屏垂直空间紧张，收紧标题区下间距 */
+  .login-intro {
+    margin-bottom: var(--sp-6);
+  }
+}
+
+/* 低高度视口（如横屏手机 568×320、小窗）
+   卡片总高约 440px，视口不足时会被裁掉且无法滚动。
+   此处取消绝对定位改为文档流 + 收紧内边距，并允许页面滚动兜底。
+   注意 padding 需整体重写：上方 .login-card 的 padding-top 是独立声明，
+   只覆盖 padding 简写不会重置它。 */
+@media (max-height: 520px) {
+  .login-page {
+    overflow-y: auto;
+  }
+  .login-card {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    transform: none;
+    margin: var(--sp-6) auto;
+    padding: var(--sp-6);
+  }
+  .login-card-enter-enter-to { transform: none; }
+  .login-card-enter-enter-from { transform: translateY(-20px); }
+  .login-card-enter-leave-to { transform: translateY(-20px); }
+  .login-intro { margin-bottom: var(--sp-5); }
+  .login-field-3 { padding-top: var(--sp-2); }
+}
+
+/* 减少动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .login-card, .login-title, .login-subtitle, .login-field-1, .login-field-2, .login-field-3 {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .login-card {
+    transition: none !important;
+    scale: none !important;
+  }
+}

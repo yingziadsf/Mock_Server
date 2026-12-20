@@ -1,0 +1,116 @@
+/* ══════════════════════════════════════════════════════════════════
+   手机档规则编辑器 / 全屏弹窗 · 第三十一批（移动端适配 D 批）
+
+   引入顺序：global.css → layout-mobile.css → mobile-cards.css
+             → mobile-forms.css → mobile-editor.css（见 main.js）。
+
+   职责：
+     1. 三个 min(1060px,94vw) 双栏弹窗（TestPanel / AiScriptDialog /
+        GenScriptDialog）在手机档变成 100vw × 100dvh 全屏页，
+        内容区独立滚动，双栏网格单列且不嵌套滚动。
+     2. Monaco 的 height="100%" 由 MonacoWrapper 在手机档统一回退为
+        min(300px, 42dvh)，这里只负责让容器不裁切。
+     3. 规则编辑抽屉（沙箱策略 / 混沌配置）内的数字输入与按钮
+        提升到 44px 触控目标，固定宽数字框整行铺满。
+     4. 断点字面量 767px 与 composables/useViewport.js 的 MOBILE_MAX 同步。
+   ══════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 767px) {
+  /* ── 全屏弹窗：宽度与高度由 modalStyle 给出，这里负责内部 flex 链 ──
+     naive preset=card 时 .n-card 可能是 .n-modal 自身或唯一子元素，
+     两种结构都覆盖，避免升级 naive 后布局塌陷。 */
+  .mobile-full-modal {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .mobile-full-modal > .n-card,
+  .mobile-full-modal.n-card {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: 0 !important;
+  }
+  .mobile-full-modal .n-card-header,
+  .mobile-full-modal .n-card__footer {
+    flex: 0 0 auto !important;
+  }
+  /* naive-ui 2.45 的内容区类名是 .n-card-content（单连字符），
+     header 是 .n-card-header、footer 才是 .n-card__footer —— 三者命名不一致，
+     写成 .n-card__content 会静默失配（本批实测 cardContentCount=0）。 */
+  .mobile-full-modal > .n-card-content,
+  .mobile-full-modal .n-card-content {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 双栏网格改单列，并撤掉原先 72vh 的嵌套滚动：
+     外层内容区已可滚动，再套一层会让触屏手势卡在子容器里。 */
+  .mobile-full-modal .tp-grid,
+  .mobile-full-modal .ai-grid,
+  .mobile-full-modal .gs-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .mobile-full-modal .tp-card,
+  .mobile-full-modal .ai-card,
+  .mobile-full-modal .gs-card {
+    overflow: visible !important;
+  }
+  .mobile-full-modal .monaco-frame {
+    flex: 0 0 auto;
+  }
+  .mobile-full-modal .n-button,
+  .mobile-full-modal .n-input,
+  .mobile-full-modal .n-select,
+  .mobile-full-modal .n-input-number {
+    min-height: var(--control-h-lg);
+  }
+
+  /* ── 规则编辑抽屉（高级设置 / 脚本说明）────────────────────────── */
+  .sandbox-card .num-field,
+  .chaos-card .num-field {
+    flex-wrap: wrap;
+  }
+  .sandbox-card .num-field .n-input-number,
+  .chaos-card .num-field .n-input-number {
+    width: 100% !important;
+  }
+  .sandbox-card .n-input-number,
+  .sandbox-card .n-select,
+  .sandbox-card .n-button,
+  .chaos-card .n-input-number,
+  .chaos-card .n-select,
+  .chaos-card .n-button {
+    min-height: var(--control-h-lg);
+  }
+  .sandbox-card .n-checkbox,
+  .sandbox-card .n-radio,
+  .chaos-card .n-checkbox,
+  .chaos-card .n-radio {
+    min-height: var(--control-h-lg);
+  }
+
+  /* 全屏抽屉里的长文档（ScriptHelp）允许整页滚动，代码块不横向撑开 */
+  .n-drawer .n-drawer-body-content-wrapper {
+    overflow-x: hidden;
+  }
+  .n-drawer pre,
+  .n-drawer code {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-full-modal .n-card-content { scroll-behavior: auto; }
+}

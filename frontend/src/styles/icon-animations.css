@@ -1,0 +1,53 @@
+/* 图标动效（悬浮/点击/旋转） */
+
+/* 图标基础样式 */
+.icon-animatable {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+/* @vicons 图标不带 width/height 属性：Antd 时代由 .anticon svg 规则提供 1em
+   尺寸，naive 只覆盖 .n-button__icon 的直接子级 svg，包在 AnimatableIcon
+   内层的 svg 会塌缩为 0×0（操作列按钮不可见事故）。此处统一补齐。 */
+.icon-animatable svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+/* 悬浮效果：改用「色彩过渡 + 浅底 + 轻抬升」
+   原实现使用 filter: brightness(1.2)，在浅色主题下深色图标只会更黑一点，
+   视觉反馈几乎不可感知，故改为向品牌色过渡。 */
+.icon-animatable:hover {
+  transform: scale(1.08);
+  color: var(--brand-600);
+  background-color: var(--brand-50);
+  box-shadow: var(--shadow-sm);
+}
+
+/* 点击效果 - 通过 JS 添加 .icon-clicked 类触发 */
+.icon-animatable.icon-clicked {
+  animation: iconClick 400ms var(--ease-spring);
+}
+
+@keyframes iconClick {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+/* 加载旋转 */
+.icon-animatable.icon-spinning {
+  animation: iconSpin 1s linear infinite;
+}
+
+@keyframes iconSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,117 @@
+/* ══════════════════════════════════════════════════════════════════
+   响应式外壳 · 第二十八批（移动端适配）
+
+   断点字面量 767px / 1023px 必须与 composables/useViewport.js 同步。
+   CSS @media 不接受 var()，这是全项目唯一允许出现断点字面量的位置。
+
+   档位：
+     手机 ≤767px      → 底部 Tab 重构布局，侧栏隐藏，顶栏精简为 56px
+     平板 768–1023px  → 保留桌面双列外壳，侧栏默认收成 64px 图标态
+     桌面 ≥1024px     → 维持现状
+
+   平板档的「默认收窄」由 AdminLayout 的 effectiveCollapsed 驱动，
+   n-menu 会同步折叠，避免 CSS 强行改宽度却留下展开态菜单文字。
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 平板档 ───────────────────────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .layout-header { padding: 0 var(--sp-4); }
+  .layout-content { margin: var(--sp-3); }
+}
+
+/* ── 手机档：整套外壳改变 ─────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .layout-container { flex-direction: column; }
+
+  /* 220px 侧栏彻底移除，主导航交给底部 Tab */
+  .layout-sider { display: none; }
+
+  .layout-header {
+    height: var(--layout-header-height-mobile);
+    padding: 0 var(--sp-4);
+  }
+  .header-title {
+    font-size: var(--fs-md);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* 用户区只留头像入口：44px 触控目标，用户名与箭头让位给标题 */
+  .header-user-name,
+  .header-user-caret { display: none; }
+  .header-user-trigger {
+    min-width: var(--control-h-lg);
+    min-height: var(--control-h-lg);
+    justify-content: center;
+  }
+
+  .layout-content { margin: var(--layout-content-gutter-mobile); }
+  .page-view { gap: var(--sp-3); }
+
+  /* 底部 Tab 是 .layout-main 的最后一个 flex 子项，不采用 fixed，
+     因此内容区不需要额外的 padding-bottom 避让。 */
+}
+
+/* ── 底部主导航（手机档组件 MobileTabBar） ─────────────────────────
+   颜色全部引用已登记令牌，浅/深主题由 data-theme 自动镜像，
+   此处不写任何色值字面量。 */
+.mobile-tabbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: var(--layout-tabbar-height);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--nav-header-bg);
+  border-top: 1px solid var(--border-split);
+  z-index: var(--z-sticky);
+}
+
+.mobile-tabbar__item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--control-h-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--sp-1);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.mobile-tabbar__item:hover { background: var(--bg-hover); }
+
+.mobile-tabbar__item.is-active { color: var(--brand-600); }
+.mobile-tabbar__item.is-active .mobile-tabbar__label { font-weight: 600; }
+
+/* 激活指示条放在顶缘，比整块高亮背景更克制，也避免 4 个 Tab 视觉失衡 */
+.mobile-tabbar__item.is-active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 2px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--brand-600);
+}
+
+.mobile-tabbar__icon { display: flex; }
+.mobile-tabbar__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

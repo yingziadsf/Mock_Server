@@ -1,0 +1,12 @@
+/* 全局动画基础样式：缓动曲线与时长工具类
+   具体数值统一在 tokens.css 中定义，此处仅做语义映射。 */
+
+/* 缓动曲线定义 */
+.ease-fast-out { transition-timing-function: var(--ease-out); }
+.ease-standard { transition-timing-function: var(--ease-inout); }
+.ease-spring { transition-timing-function: var(--ease-spring); }
+
+/* 时长定义 */
+.duration-fast { transition-duration: var(--dur-fast); }
+.duration-standard { transition-duration: var(--dur-base); }
+.duration-gentle { transition-duration: var(--dur-gentle); }
