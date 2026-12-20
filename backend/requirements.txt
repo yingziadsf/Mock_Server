@@ -1,0 +1,23 @@
+# master 主干：Python 3.10 基线，新版依赖（与 py37 分支的锁定降级版互不影响）
+# 离线部署的实际版本由 backend/whl_packages/ 中的 cp310 轮子决定
+fastapi>=0.104.0
+uvicorn>=0.24.0
+SQLAlchemy>=2.0.0
+aiosqlite>=0.19.0
+greenlet>=3.0.0
+PyJWT>=2.8.0
+RestrictedPython>=6.0
+pydantic>=2.0.0
+passlib>=1.7.4
+python-multipart>=0.0.6
+bcrypt==4.0.1
+# 传输层信封加密（RSA-OAEP + AES-GCM），见 core/transport_crypto.py
+pycryptodome>=3.20.0
+# Web 终端（仿 Xshell）：WS 通道 + SSH 代理，见 services/terminal_service.py
+# 以下版本在 Python 3.10 上均可安装（保留 feature 分支锁定版本，3.10 向下兼容）
+websockets>=11.0.3
+paramiko>=3.4.1
+cryptography>=41.0.7
+PyNaCl>=1.5.0
+cffi>=1.15.1
+pycparser>=2.21
